@@ -1,0 +1,101 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+body {
+  background: radial-gradient(ellipse at 20% 0%, #1e3a5f 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 10%, #164e43 0%, transparent 45%),
+              linear-gradient(180deg, #0b132b 0%, #111d38 55%, #091124 100%);
+  color: #f1f5f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+.navbar, .tab-bar, .center-box, .games-container, .web-view-wrap { position: relative; z-index: 2; }
+
+@keyframes cubeRgbText {
+  0% { color: #ef4444; } 20% { color: #f97316; } 40% { color: #eab308; }
+  60% { color: #22c55e; } 80% { color: #3b82f6; } 100% { color: #ef4444; }
+}
+@keyframes cubeRgbBorder {
+  0% { border-color: #ef4444; } 20% { border-color: #f97316; } 40% { border-color: #eab308; }
+  60% { border-color: #22c55e; } 80% { border-color: #3b82f6; } 100% { border-color: #ef4444; }
+}
+@keyframes cubeRgbBg {
+  0% { background: #ef4444; } 20% { background: #f97316; } 40% { background: #eab308; }
+  60% { background: #22c55e; } 80% { background: #3b82f6; } 100% { background: #ef4444; }
+}
+
+.navbar { display: flex; justify-content: center; gap: 24px; padding: 16px; background: rgba(11, 19, 43, 0.55); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.navbar a, .cloak-btn { color: #cbd5e1; text-decoration: none; background: none; border: none; font-size: 14px; font-weight: 600; letter-spacing: 0.2px; cursor: pointer; transition: 0.2s; }
+.navbar a:hover, .navbar a.active, .cloak-btn:hover { animation: cubeRgbText 6s infinite linear; }
+
+.tab-bar { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid rgba(255, 255, 255, 0.08); overflow-x: auto; }
+.browser-tab { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.browser-tab.active-tab { border-color: #ef4444; color: #fff; animation: cubeRgbBorder 6s infinite linear; }
+.close-tab { color: #94a3b8; font-weight: 700; margin-left: 4px; }
+.close-tab:hover { color: #ef4444; }
+.new-tab-btn { background: rgba(255, 255, 255, 0.1); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+.center-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+.logo { font-size: 4.2rem; font-weight: 800; letter-spacing: -2px; margin-bottom: 24px; animation: cubeRgbText 6s infinite linear; }
+.newtab-heading { font-size: 3rem; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 6px; animation: cubeRgbText 6s infinite linear; }
+.subtitle { color: #cbd5e1; margin-bottom: 24px; font-size: 0.95rem; font-weight: 500; }
+
+.search-bar { display: flex; width: 100%; max-width: 540px; background: rgba(255, 255, 255, 0.08); border: 2px solid #ef4444; border-radius: 999px; padding: 6px 8px 6px 22px; backdrop-filter: blur(12px); animation: cubeRgbBorder 6s infinite linear; }
+.search-bar input { flex: 1; background: transparent; border: none; color: #fff; font-size: 0.98rem; font-weight: 500; outline: none; }
+.search-bar button { color: #090d16; border: none; border-radius: 999px; padding: 10px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer; animation: cubeRgbBg 6s infinite linear; }
+
+.quick-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.pill-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; padding: 8px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.pill-btn:hover { animation: cubeRgbBorder 4s infinite linear; transform: translateY(-2px); color: #fff; }
+
+.games-container { max-width: 1040px; width: 100%; margin: 32px auto; padding: 0 20px 60px; text-align: center; }
+.games-container h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.8px; animation: cubeRgbText 6s infinite linear; margin-bottom: 14px; }
+.game-filter { width: 100%; max-width: 380px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 10px 18px; color: #fff; font-size: 0.92rem; outline: none; margin-bottom: 22px; }
+.game-filter:focus { animation: cubeRgbBorder 4s infinite linear; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.card.game-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); padding: 18px 12px; border-radius: 16px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
+.card.game-card img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: rgba(0, 0, 0, 0.25); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+.card.game-card:hover { animation: cubeRgbBorder 3s infinite linear; transform: translateY(-3px); }
+
+.web-view-wrap { flex: 1; display: flex; flex-direction: column; padding: 14px 20px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.web-controls { display: flex; gap: 10px; margin-bottom: 10px; }
+.web-controls input { flex: 1; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 8px 16px; color: #fff; font-size: 0.9rem; outline: none; }
+.web-controls button { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+iframe { width: 100%; height: 600px; border: 1.5px solid #3b82f6; border-radius: 16px; background: #000; }
+
+/* Winter Rubik's Cube Buddy with Santa Hat & Clean Smile */
+@keyframes cubeBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes cubeHop {
+  0% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-20px) rotate(-10deg); }
+  75% { transform: translateY(-5px) rotate(6deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+.cube-buddy { position: fixed; bottom: 20px; left: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; cursor: pointer; z-index: 999; user-select: none; }
+.cube-bubble { background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1.5px solid #ef4444; animation: cubeRgbBorder 6s infinite linear; padding: 7px 14px; border-radius: 12px 12px 12px 3px; font-size: 0.82rem; font-weight: 600; max-width: 220px; }
+
+.rubiks-cube { position: relative; width: 62px; height: 62px; background: #0f172a; padding: 4px; border-radius: 10px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55); animation: cubeBounce 2.2s ease-in-out infinite; }
+.rubiks-cube.hop { animation: cubeHop 0.4s ease; }
+
+.santa-hat { position: absolute; top: -25px; left: 3px; width: 56px; height: 28px; pointer-events: none; transform: rotate(-6deg); }
+.hat-cone { position: absolute; bottom: 5px; left: 6px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 24px solid transparent; border-bottom: 24px solid #dc2626; }
+.hat-pom { position: absolute; top: -2px; right: 6px; width: 11px; height: 11px; background: #ffffff; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.hat-brim { position: absolute; bottom: 0; left: 0; width: 56px; height: 9px; background: #ffffff; border-radius: 999px; box-shadow: 0 2px 5px rgba(0,0,0,0.35); }
+
+.tile { border-radius: 3px; }
+.t1, .t8 { background: #ef4444; }
+.t2 { background: #3b82f6; }
+.t3, .t7 { background: #eab308; }
+.t4, .t9 { background: #22c55e; }
+.t5 { background: #ffffff; }
+.t6 { background: #f97316; }
+
+.cube-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 6px; pointer-events: none; }
+.eyes-row { display: flex; gap: 14px; margin-bottom: 2px; }
+.eye { width: 7px; height: 7px; background: #0f172a; border-radius: 50%; box-shadow: 0 0 0 2px #ffffff; }
+.clean-smile { width: 28px; height: 14px; }

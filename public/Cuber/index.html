@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuber</title>
+  <link rel="stylesheet" href="https://googleapis.com" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <nav class="navbar">
+    <a href="#" id="nav-home" class="active" onclick="switchToMain('home'); return false;">Home</a>
+    <a href="#" id="nav-games" onclick="switchToMain('games'); return false;">Games</a>
+    <button onclick="openNewTab('New Tab', 'newtab')" class="cloak-btn">+ New Tab</button>
+    <button onclick="cloakTab()" class="cloak-btn">Cloak Tab</button>
+  </nav>
+
+  <div class="tab-bar" id="tab-bar"></div>
+
+  <!-- Ultra-Clean Home Screen -->
+  <main class="center-box" id="home-view">
+    <h1 class="logo">cuber</h1>
+    <form class="search-bar" onsubmit="handleSearch(event, 'query')">
+      <input type="text" id="query" placeholder="Search DuckDuckGo or enter a URL..." autocomplete="off" required />
+      <button type="submit">Go</button>
+    </form>
+  </main>
+
+  <!-- Distinct New Tab Screen -->
+  <main class="center-box" id="newtab-view" style="display:none;">
+    <h2 class="newtab-heading">new tab</h2>
+    <p class="subtitle">minimalist winter search & speedcubing arcade</p>
+    <form class="search-bar" onsubmit="handleSearch(event, 'nt-query')">
+      <input type="text" id="nt-query" placeholder="Search the web or type a link..." autocomplete="off" required />
+      <button type="submit">Search</button>
+    </form>
+    <div class="quick-pills">
+      <button class="pill-btn" onclick="switchToMain('games')">Open Arcade (80+)</button>
+      <button class="pill-btn" onclick="openGameDirect('csTimer', 'cstimer.net', '/')">csTimer</button>
+      <button class="pill-btn" onclick="openGameDirect('Slow Roads', 'slowroads.io', '/')">Slow Roads</button>
+      <button class="pill-btn" onclick="openGameDirect('2048', 'gabrielecirulli.github.io', '/2048/')">2048</button>
+    </div>
+  </main>
+
+  <!-- Games Arcade Screen with Filter & Real Game Icons -->
+  <main class="games-container" id="games-view" style="display:none;">
+    <h2>Arcade</h2>
+    <input type="text" id="game-filter" class="game-filter" placeholder="Filter 80+ games..." oninput="filterGames()" />
+    <div class="grid" id="games-grid"></div>
+  </main>
+
+  <!-- In-App Web / Game View -->
+  <section class="web-view-wrap" id="web-view" style="display:none;">
+    <div class="web-controls">
+      <input type="text" id="tab-url-bar" onkeydown="if(event.key==='Enter') navigateTabBar()" />
+      <button onclick="navigateTabBar()">Go</button>
+      <button onclick="goFullscreen()">Fullscreen</button>
+      <button onclick="openCurrentExternally()">Pop Out</button>
+    </div>
+    <iframe id="web-frame" style="margin-top:0; height: 68vh;" allowfullscreen></iframe>
+  </section>
+
+  <!-- Winter Rubik's Cube Buddy with Santa Hat & Clean Smile -->
+  <div class="cube-buddy" onclick="nextTip()">
+    <div class="cube-bubble" id="cube-bubble">practice oll</div>
+    <div class="rubiks-cube" id="rubiks-cube">
+      <div class="santa-hat"><div class="hat-cone"></div><div class="hat-pom"></div><div class="hat-brim"></div></div>
+      <div class="tile t1"></div><div class="tile t2"></div><div class="tile t3"></div>
+      <div class="tile t4"></div><div class="tile t5"></div><div class="tile t6"></div>
+      <div class="tile t7"></div><div class="tile t8"></div><div class="tile t9"></div>
+      <div class="cube-face">
+        <div class="eyes-row"><span class="eye"></span><span class="eye"></span></div>
+        <svg class="clean-smile" viewBox="0 0 36 18">
+          <path d="M 6 5 Q 18 17 30 5" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M 6 5 Q 18 17 30 5" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="games.js"></script>
+  <script>
+    let tabs = [{ id: 1, title: 'Home', type: 'home', url: '' }, { id: 2, title: 'Games', type: 'games', url: '' }];
+    let activeTabId = 1, nextId = 3;
+
+    function renderTabs() {
+      const bar = document.getElementById('tab-bar');
+      bar.innerHTML = '';
+      tabs.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'browser-tab' + (t.id === activeTabId ? ' active-tab' : '');
+        el.onclick = () => activateTab(t.id);
+        el.textContent = t.title;
+        if (t.id > 2) {
+          const x = document.createElement('span');
+          x.className = 'close-tab'; x.textContent = '×';
+          x.onclick = e => { e.stopPropagation(); tabs = tabs.filter(i => i.id !== t.id); activateTab(activeTabId === t.id ? tabs[tabs.length - 1].id : activeTabId); };
+          el.appendChild(x);
+        }
+        bar.appendChild(el);
+      });
+      const add = document.createElement('button');
+      add.className = 'new-tab-btn'; add.textContent = '+';
+      add.onclick = () => openNewTab('New Tab', 'newtab');
+      bar.appendChild(add);
+    }
+
+    function activateTab(id) {
+      activeTabId = id;
+      const t = tabs.find(i => i.id === id);
+      if (!t) return;
+      document.getElementById('home-view').style.display = t.type === 'home' ? 'flex' : 'none';
+      document.getElementById('newtab-view').style.display = t.type === 'newtab' ? 'flex' : 'none';
+      document.getElementById('games-view').style.display = t.type === 'games' ? 'block' : 'none';
+      document.getElementById('web-view').style.display = t.type === 'web' ? 'flex' : 'none';
+      document.getElementById('nav-home').classList.toggle('active', t.type === 'home');
+      document.getElementById('nav-games').classList.toggle('active', t.type === 'games');
+      if (t.type === 'web') { document.getElementById('tab-url-bar').value = t.url; document.getElementById('web-frame').src = t.url; }
+      renderTabs();
+    }
+
+    function switchToMain(type) { const f = tabs.find(t => t.type === type); if (f) activateTab(f.id); }
+    function openNewTab(title, type, url = '') { const id = nextId++; tabs.push({ id, title, type, url }); activateTab(id); }
+    function openGameDirect(n, h, p) { openNewTab(n, 'web', mk(h, p)); }
+    function buildTarget(q) { return (q.includes('.') && !q.includes(' ')) ? (q.startsWith('http') ? q : proto + q) : mk('https://duckduckgo.com', '/lite/?q=' + encodeURIComponent(q)); }
+
+    function handleSearch(e, inputId) {
+      e.preventDefault();
+      const box = document.getElementById(inputId);
+      const q = box.value.trim();
+      if (!q) return;
+      box.value = '';
+      const cur = tabs.find(t => t.id === activeTabId);
+      if (cur && cur.type === 'newtab') { cur.type = 'web'; cur.title = q; cur.url = buildTarget(q); activateTab(cur.id); }
+      else { openNewTab(q, 'web', buildTarget(q)); }
+    }
+
+    function navigateTabBar() {
+      const v = document.getElementById('tab-url-bar').value.trim();
+      const t = tabs.find(i => i.id === activeTabId);
+      if (v && t && t.type === 'web') { t.url = buildTarget(v); t.title = v; activateTab(t.id); }
+    }
+
+    function goFullscreen() { const f = document.getElementById('web-frame'); if (f.requestFullscreen) f.requestFullscreen(); }
+    function openCurrentExternally() { const t = tabs.find(i => i.id === activeTabId); if (t && t.url) window.open(t.url, '_blank'); }
+
+    function cloakTab() {
+      document.title = 'Dashboard';
+      let l = document.querySelector("link[rel~='icon']") || document.createElement('link');
+      l.rel = 'icon'; l.href = mk('du11hjcvx0uqb.cloudfront.net', '/dist/images/favicon-e10d657a73.ico');
+      document.head.appendChild(l);
+    }
+
+    const tips = ['practice oll', 'make sure you know how to do a sledge', 'look ahead during f2l!', 'drill your pll algorithms', 'plan your whole cross in inspection', 'smoother turns = faster solves'];
+    let idx = 0;
+    function nextTip() {
+      idx = (idx + 1) % tips.length;
+      document.getElementById('cube-bubble').textContent = tips[idx];
+      const c = document.getElementById('rubiks-cube');
+      c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
+    }
+    setInterval(nextTip, 6500);
+    renderTabs();
+
+    const canvas = document.getElementById('snow-canvas'), ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeSnow); resizeSnow();
+    for (let i = 0; i < 85; i++) flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.8 + 1, d: Math.random() * 1.2 + 0.4, sway: Math.random() * 0.6 - 0.3 });
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.beginPath();
+      flakes.forEach(f => {
+        ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d; f.x += f.sway;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0; if (f.x < 0) f.x = canvas.width;
+      });
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
